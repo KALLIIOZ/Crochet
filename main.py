@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from routes import products, health
+from routes.api import router as api_router
 from fastapi.middleware.cors import CORSMiddleware
 from database import create_db_and_tables
 
@@ -18,8 +18,7 @@ app.add_middleware(
     allow_headers=['*']
 )
 
-app.include_router(products.router)
-app.include_router(health.router)
+app.include_router(api_router)
 
 @app.on_event("startup")
 def on_startup():
