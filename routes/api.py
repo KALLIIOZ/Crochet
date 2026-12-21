@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-import auth, health, products
+from routes import auth, health, products
 
 router = APIRouter()
 

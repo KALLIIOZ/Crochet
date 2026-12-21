@@ -2,7 +2,8 @@ from fastapi import APIRouter, HTTPException, UploadFile, Form, File, status
 from sqlmodel import select
 from models.product import Crochet
 from database import SessionDep
-from schemas.user_scheme import *
+from schemas.product_scheme import *
+from schemas.admin_scheme import *
 from typing import Annotated
 from services.store import save_image
 from sqlalchemy.exc import SQLAlchemyError
