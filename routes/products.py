@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, UploadFile, Form, File
+from fastapi import APIRouter, HTTPException, UploadFile, Form, File, status
 from sqlmodel import select
 from models.product import Crochet
 from database import SessionDep
@@ -13,7 +13,7 @@ router = APIRouter()
 def get_products(productId: int, session: SessionDep):
     product = session.exec(select(Crochet).where(Crochet.id == productId)).first()
     if product is None:
-        raise HTTPException(status_code=404, detail='Product not found')
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Product not found')
     else:
         return product
 
@@ -28,12 +28,12 @@ async def create_products(data: Annotated[CrochetCreate, Form()], session: Sessi
         session.refresh(nuevoProducto)
     except SQLAlchemyError:
         session.rollback()
-        raise HTTPException(status_code=500, detail='No se pudo guardar el producto')
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail='No se pudo guardar el producto')
     return nuevoProducto
 
 @router.get("/getProductos", response_model=list[AdminGET])
 def getAllProducts(session: SessionDep):
     products = session.exec(select(Crochet)).all()
     if products is None:
-        raise HTTPException(status_code=404, detail='No products in database')
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='No products in database')
     return products
