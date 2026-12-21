@@ -2,14 +2,14 @@ from fastapi import APIRouter, HTTPException, UploadFile, Form, File
 from sqlmodel import select
 from models.product import Crochet
 from database import SessionDep
-from models.schemas import CrochetCreate, CrochetRead
+from models.schemas import *
 from typing import Annotated
 from services.store import save_image
 from sqlalchemy.exc import SQLAlchemyError
 
 router = APIRouter()
 
-@router.get("/product")
+@router.get("/product", response_model=CrochetGET)
 def get_products(productId: int, session: SessionDep):
     product = session.exec(select(Crochet).where(Crochet.id == productId)).first()
     if product is None:
@@ -31,3 +31,9 @@ async def create_products(data: Annotated[CrochetCreate, Form()], session: Sessi
         raise HTTPException(status_code=500, detail='No se pudo guardar el producto')
     return nuevoProducto
 
+@router.get("/admin/getProductos", response_model=list[AdminGET])
+def getAllProducts(session: SessionDep):
+    products = session.exec(select(Crochet)).all()
+    if products is None:
+        raise HTTPException(status_code=404, detail='No products in database')
+    return products
