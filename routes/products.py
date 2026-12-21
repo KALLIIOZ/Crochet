@@ -31,7 +31,7 @@ async def create_products(data: Annotated[CrochetCreate, Form()], session: Sessi
         raise HTTPException(status_code=500, detail='No se pudo guardar el producto')
     return nuevoProducto
 
-@router.get("/admin/getProductos", response_model=list[AdminGET])
+@router.get("/getProductos", response_model=list[AdminGET])
 def getAllProducts(session: SessionDep):
     products = session.exec(select(Crochet)).all()
     if products is None:
