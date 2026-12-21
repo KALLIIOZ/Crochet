@@ -7,7 +7,6 @@ class CrochetCreate(BaseModel):
     disponible : bool = True
 
 class CrochetRead(BaseModel):
-    id : int
     imageUrl : str | None = None
     disponible: bool
     precio: float
@@ -16,7 +15,6 @@ class CrochetRead(BaseModel):
         from_attributes = True
 
 class CrochetGET(BaseModel):
-    id: int
     nombre: str
     descripcion: str
     precio: float
@@ -30,3 +28,17 @@ class AdminGET(BaseModel):
     precio: float
     imageUrl: str | None=None
     disponible: bool
+
+class UserRead(BaseModel):
+    user: str
+    isAdmin: bool
+
+class UserCreate(BaseModel):
+    nombre: str
+    user: str
+    password: str
+    isAdmin: bool
+
+class UserLogin(BaseModel):
+    user: str
+    password: str
