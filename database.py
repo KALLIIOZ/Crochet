@@ -11,8 +11,6 @@ engine = create_engine(sqlite_url, connect_args=connect_args)
 
 def create_db_and_tables():
     SQLModel.metadata.create_all(engine)
-    print('Database created!')
-
 
 def get_session():
     with Session(engine) as session:
