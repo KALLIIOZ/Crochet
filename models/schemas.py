@@ -9,6 +9,7 @@ class CrochetRead(BaseModel):
     id : int
     imageUrl : str | None = None
     disponible: bool
+    precio: float
 
     class Config:
         from_attributes = True
