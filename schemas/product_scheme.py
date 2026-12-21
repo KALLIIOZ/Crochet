@@ -20,25 +20,3 @@ class CrochetGET(BaseModel):
     precio: float
     disponible: bool
     imageUrl: str
-
-class AdminGET(BaseModel):
-    id: int
-    nombre: str
-    descripcion: str
-    precio: float
-    imageUrl: str | None=None
-    disponible: bool
-
-class UserRead(BaseModel):
-    user: str
-    isAdmin: bool
-
-class UserCreate(BaseModel):
-    nombre: str
-    user: str
-    password: str
-    isAdmin: bool
-
-class UserLogin(BaseModel):
-    user: str
-    password: str
