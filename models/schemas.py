@@ -4,6 +4,7 @@ class CrochetCreate(BaseModel):
     nombre : str
     descripcion : str
     precio : float
+    disponible : bool = True
 
 class CrochetRead(BaseModel):
     id : int
