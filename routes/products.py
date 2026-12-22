@@ -39,9 +39,9 @@ def getAllProducts(session: SessionDep):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='No products in database')
     return products
 
-@router.put("/products/{productId}")
-def updateProduct(productId: int, product: Crochet, session: SessionDep):
-    productDb = session.get(Crochet, productId)
+@router.put("/products/{productId}", response_model=AdminGET)
+def updateProduct(data: CrochetUpdate, product: Crochet, session: SessionDep):
+    productDb = session.get(Crochet, data)
     if productDb is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found")
     productDb.nombre = product.nombre
@@ -54,3 +54,4 @@ def updateProduct(productId: int, product: Crochet, session: SessionDep):
         session.refresh(productDb)
     except SQLAlchemyError:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
+    return productDb

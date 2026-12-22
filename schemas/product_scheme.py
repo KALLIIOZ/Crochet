@@ -20,3 +20,6 @@ class CrochetGET(BaseModel):
     precio: float
     disponible: bool
     imageUrl: str
+
+class CrochetUpdate(BaseModel):
+    id: int
