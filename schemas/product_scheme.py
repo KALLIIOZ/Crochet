@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 class CrochetCreate(BaseModel):
     nombre : str
@@ -6,16 +6,14 @@ class CrochetCreate(BaseModel):
     precio : float
     disponible : bool = True
 
-    class Config:
-        from_attributes = True
+    model_config=ConfigDict(from_attributes=True)
 
 class CrochetRead(BaseModel):
     imageUrl : str | None = None
     disponible: bool
     precio: float
 
-    class Config:
-        from_attributes = True
+    model_config=ConfigDict(from_attributes=True)
 
 class CrochetGET(BaseModel):
     nombre: str
@@ -24,11 +22,9 @@ class CrochetGET(BaseModel):
     disponible: bool
     imageUrl: str
 
-    class Config:
-        from_attributes = True
+    model_config=ConfigDict(from_attributes=True)
 
 class CrochetUpdate(BaseModel):
     id: int
 
-    class Config:
-        from_attributes = True
+    model_config=ConfigDict(from_attributes=True)
