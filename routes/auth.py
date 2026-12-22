@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException, status
 from sqlmodel import select
-from models.users import User
+from models.user import User
 from database import SessionDep
-from schemas.user_scheme import UserCreate, UserRead, UserLogin
+from schemas.user_schema import UserCreate, UserRead, UserLogin
 from services.hashing import getPasswordhash, verifyPassword
 from sqlalchemy.exc import SQLAlchemyError
 
