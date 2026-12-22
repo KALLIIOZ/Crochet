@@ -7,3 +7,6 @@ class AdminGET(BaseModel):
     precio: float
     imageUrl: str | None=None
     disponible: bool
+
+    class Config:
+        from_attributes = True

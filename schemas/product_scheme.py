@@ -6,6 +6,9 @@ class CrochetCreate(BaseModel):
     precio : float
     disponible : bool = True
 
+    class Config:
+        from_attributes = True
+
 class CrochetRead(BaseModel):
     imageUrl : str | None = None
     disponible: bool
@@ -21,5 +24,11 @@ class CrochetGET(BaseModel):
     disponible: bool
     imageUrl: str
 
+    class Config:
+        from_attributes = True
+
 class CrochetUpdate(BaseModel):
     id: int
+
+    class Config:
+        from_attributes = True
