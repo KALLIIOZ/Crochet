@@ -3,6 +3,9 @@ from unittest.mock import Mock
 from routes.products import *
 from models.product import Crochet
 
+# How to execute test
+# python -m pytest test\test_product.py -v
+
 
 class TestProductReturns(unittest.TestCase):
     def test_product_get_error(self):
