@@ -40,7 +40,7 @@ def getAllProducts(session: SessionDep):
     return products
 
 @router.put("/products/{productId}", response_model=AdminGET)
-def updateProduct(productId: CrochetUpdate, product: Crochet, session: SessionDep):
+def updateProduct(productId: int, product: CrochetUpdate, session: SessionDep):
     productDb = session.get(Crochet, productId)
     if productDb is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found")
@@ -58,7 +58,7 @@ def updateProduct(productId: CrochetUpdate, product: Crochet, session: SessionDe
 
 
 @router.delete("/delete_product/{productId}", response_model=CrochetDeleteResponse)
-def deleteProduct(productId: CrochetDelete, session: SessionDep):
+def deleteProduct(productId: int, session: SessionDep):
     product=session.get(Crochet, productId)
     if not product:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found")

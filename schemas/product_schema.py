@@ -25,7 +25,10 @@ class CrochetGET(BaseModel):
     model_config=ConfigDict(from_attributes=True)
 
 class CrochetUpdate(BaseModel):
-    id: int
+    nombre: str
+    descripcion: str
+    precio: float
+    disponible: bool
 
     model_config=ConfigDict(from_attributes=True)
 
