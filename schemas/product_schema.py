@@ -28,3 +28,12 @@ class CrochetUpdate(BaseModel):
     id: int
 
     model_config=ConfigDict(from_attributes=True)
+
+class CrochetDelete(BaseModel):
+    id: int
+
+    model_config = ConfigDict(from_attributes=True)
+
+class CrochetDeleteResponse(BaseModel):
+    success: bool
+    message: str

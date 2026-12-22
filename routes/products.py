@@ -40,8 +40,8 @@ def getAllProducts(session: SessionDep):
     return products
 
 @router.put("/products/{productId}", response_model=AdminGET)
-def updateProduct(data: CrochetUpdate, product: Crochet, session: SessionDep):
-    productDb = session.get(Crochet, data)
+def updateProduct(productId: CrochetUpdate, product: Crochet, session: SessionDep):
+    productDb = session.get(Crochet, productId)
     if productDb is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found")
     productDb.nombre = product.nombre
@@ -55,3 +55,20 @@ def updateProduct(data: CrochetUpdate, product: Crochet, session: SessionDep):
     except SQLAlchemyError:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
     return productDb
+
+
+@router.delete("/delete_product/{productId}", response_model=CrochetDeleteResponse)
+def deleteProduct(productId: CrochetDelete, session: SessionDep):
+    product=session.get(Crochet, productId)
+    if not product:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found")
+    try:
+        session.delete(product)
+        session.commit()
+    except SQLAlchemyError:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error")
+
+    return {
+        'success': True,
+        'message': "Deleted product"
+    }
