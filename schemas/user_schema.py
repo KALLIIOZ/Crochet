@@ -1,6 +1,7 @@
 from pydantic import BaseModel, ConfigDict
 
 class UserRead(BaseModel):
+    id: int
     user: str
     isAdmin: bool
 
