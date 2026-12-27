@@ -10,7 +10,7 @@ router = APIRouter()
 
 @router.post("/login", response_model=UserRead)
 def login(data: UserLogin, session: SessionDep):
-    result = session.exec(select(User).where(data.user==User.usuario))
+    result = session.exec(select(User).where(data.user==User.user))
     user=result.first()
     if not user or not verifyPassword(data.password, user.passwordHash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Invalid credentials')
