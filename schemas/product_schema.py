@@ -46,6 +46,7 @@ class ShoppinCartRequest(BaseModel):
     userId: int
     price: float
     shippment: bool
+    quantity: int
 
 class ShoppinCartResponse(BaseModel):
     totalPrice: float
