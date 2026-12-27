@@ -14,4 +14,5 @@ class ShoppingCart(SQLModel, table=True):
     id: Annotated[int | None, Field(primary_key=True, default=None)]
     productId: Annotated[int | None, Field(foreign_key="crochet.id")]
     clientId: Annotated[int | None, Field(foreign_key="user.id")]
+    itemAmount: Annotated[int, Field(gt=0, max_digits=1)]
     
