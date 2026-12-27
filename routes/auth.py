@@ -12,7 +12,7 @@ router = APIRouter()
 def login(data: UserLogin, session: SessionDep):
     result = session.exec(select(User).where(data.user==User.usuario))
     user=result.first()
-    if not user or not verifyPassword(data.password, User.passwordHash):
+    if not user or not verifyPassword(data.password, user.passwordHash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Invalid credentials')
     return user
 
@@ -22,7 +22,7 @@ def createUser(data: UserCreate, session: SessionDep):
 
     newUser=User( #type: ignore
         nombre=data.nombre,
-        usuario=data.user,
+        user=data.user,
         passwordHash=passwordHashing,
         isAdmin=data.isAdmin
     )
