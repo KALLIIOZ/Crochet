@@ -40,3 +40,13 @@ class CrochetDelete(BaseModel):
 class CrochetDeleteResponse(BaseModel):
     success: bool
     message: str
+
+class ShoppinCartRequest(BaseModel):
+    productId: int
+    userId: int
+    price: float
+    shippment: bool
+
+class ShoppinCartResponse(BaseModel):
+    totalPrice: float
+    
