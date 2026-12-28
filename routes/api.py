@@ -1,5 +1,10 @@
 from fastapi import APIRouter
-from routes import auth, health, products, shopping_cart
+from routes import (
+    auth, 
+    health, 
+    products, 
+    shopping_cart
+)
 
 router = APIRouter()
 
