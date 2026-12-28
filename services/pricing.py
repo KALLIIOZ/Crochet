@@ -11,13 +11,13 @@ def tax_rate(impuestos: dict[str, float])->float:
     return sum(impuestos.values())
 
 def calculateLine(price: float, quantity: int, impuestos: dict[str, float])->tuple[float,float,float]:
-    subtotal=roundMoney(price * quantity)
-    taxes = roundMoney(subtotal * tax_rate(impuestos=impuestos))
+    subtotal: float=roundMoney(price * quantity)
+    taxes: float = roundMoney(subtotal * tax_rate(impuestos=impuestos))
     return subtotal, taxes, roundMoney(subtotal+taxes)
 
 def calculate_prices(price: float, impuestos: dict[str, float], shippment: bool)->float:
     shipmentCost: float = 0.0
-    tax = price * tax_rate(impuestos=impuestos)
+    tax: float = price * tax_rate(impuestos=impuestos)
     
     if shippment:
         shipmentCost = SHIPMENT_PRICE
