@@ -21,6 +21,11 @@ router = APIRouter()
     Comments:
         I think that at the end of this part of the project God will be the only one who knows how
         this work (or maybe also the AI)
+
+
+    Now a time counter of the time i spent here doing this, cause i think is some kind of suffering
+
+    Hours spent = 5
 """
 
 # ----------------Global Variables--------------------
