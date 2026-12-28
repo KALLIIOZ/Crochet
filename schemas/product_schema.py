@@ -1,7 +1,4 @@
-from pydantic.color import float_to_255
-from operator import ge
-from dataclasses import Field
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 class CrochetCreate(BaseModel):
     nombre : str
@@ -47,7 +44,7 @@ class CrochetDeleteResponse(BaseModel):
 
 class ShoppinCartRequest(BaseModel):
     productId: int
-    quantity: int = Field(gt=0, le=10) #type: ignore
+    quantity: int = Field(gt=0, le=10)
 
 class ShoppinCartQuoteRequest(BaseModel):
     items: list[ShoppinCartRequest]
