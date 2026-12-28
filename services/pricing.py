@@ -1,13 +1,26 @@
-import math
+from sqlalchemy import DECIMAL
+from decimal import Decimal, ROUND_HALF_UP
+
+CENT = Decimal("0.01")
+SHIPMENT_PRICE = 50.0
+
+def roundMoney(value: float)-> float:
+    return float(Decimal(str(value)).quantize(CENT,rounding=ROUND_HALF_UP))
+
+def tax_rate(impuestos: dict[str, float])->float:
+    return sum(impuestos.values())
+
+def calculateLine(price: float, quantity: int, impuestos: dict[str, float])->tuple[float,float,float]:
+    subtotal=roundMoney(price * quantity)
+    taxes = roundMoney(subtotal * tax_rate(impuestos=impuestos))
+    return subtotal, taxes, roundMoney(subtotal+taxes)
 
 def calculate_prices(price: float, impuestos: dict[str, float], shippment: bool)->float:
-    totalTaxes = 0.0
-    shipmentPrice = 50
-
-    for name, rate in impuestos.items():
-        amount = price * rate
-        totalTaxes += amount
-
+    shipmentCost: float = 0.0
+    tax = price * tax_rate(impuestos=impuestos)
+    
     if shippment:
-        return price + totalTaxes + shipmentPrice
-    return price + totalTaxes
+        shipmentCost = SHIPMENT_PRICE
+    return roundMoney(price+tax+shipmentCost)
+
+    
