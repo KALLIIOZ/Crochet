@@ -1,3 +1,6 @@
+from pydantic.color import float_to_255
+from operator import ge
+from dataclasses import Field
 from pydantic import BaseModel, ConfigDict
 
 class CrochetCreate(BaseModel):
@@ -40,14 +43,30 @@ class CrochetDelete(BaseModel):
 class CrochetDeleteResponse(BaseModel):
     success: bool
     message: str
+    model_config = ConfigDict(from_attributes=True)
 
 class ShoppinCartRequest(BaseModel):
     productId: int
-    userId: int
-    price: float
-    shippment: bool
+    quantity: int = Field(gt=0, le=10) #type: ignore
+
+class ShoppinCartQuoteRequest(BaseModel):
+    items: list[ShoppinCartRequest]
+    shippment: bool = True
+
+class ShoppingCartLine(BaseModel):
+    productId: int
+    nombre: str
+    precioUnitario: float
     quantity: int
+    subtotal: float
+    impuesto: float
+    totalLinea: float
 
 class ShoppinCartResponse(BaseModel):
+    items: list[ShoppingCartLine]
+    subtotal: float
+    impuestos: float
+    envio: float
     totalPrice: float
+    totalUnits: int
     

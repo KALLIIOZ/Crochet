@@ -1,57 +1,107 @@
 from fastapi import APIRouter, HTTPException, status
 from sqlmodel import select, col
 from database import SessionDep
-from schemas.product_schema import ShoppinCartRequest, ShoppinCartResponse
+from schemas.product_schema import ShoppinCartResponse, ShoppingCartLine, ShoppinCartQuoteRequest
 from models.product import Crochet
-from services.pricing import calculate_prices
+from services.pricing import SHIPMENT_PRICE, calculateLine, roundMoney
+from collections import Counter
+
 router = APIRouter()
 
+"""
+    To do list in here: Create a CRUD version of de shopping cart
+
+    [x] Create the GET (using POST) version of the shoppin cart
+    [ ] Create the DELETE version of the shopping cart
+    [ ] Create the EDIT (using PUT or PATH) version of the shopping cart
+
+    Aproximate time to complete this:
+        2 weeks
+
+    Comments:
+        I think that at the end of this part of the project God will be the only one who knows how
+        this work (or maybe also the AI)
+"""
+
 # ----------------Global Variables--------------------
+"""
+    Txes in here are just a way to prove if this works, they are not meant to be here.
+    If i leave this here that means that i just want to remember how this shit works
+"""
 taxes = {
     "IVA": 0.16,
     "IEPS": 0.08
-}
+} 
+
+MAX_QUANTITY = 10
 # ----------------Global Variables--------------------
 
-@router.post("/getCart", response_model=ShoppinCartResponse)  # Recomendado POST por el body
-def get_cart(session: SessionDep, data: list[ShoppinCartRequest]):
+@router.post("/getCart", response_model=ShoppinCartResponse)
+def get_cart(session: SessionDep, data: ShoppinCartQuoteRequest):
     if not data:
-        return calculate_prices(price=0, impuestos=taxes, shippment=False)
+        return ShoppinCartResponse(items=[],subtotal=0.0, impuestos=0.0, envio=0.0, totalPrice=0.0, totalUnits=0.0)
 
-    product_ids = set()
-    for item in data:
-        product_ids.add(item.productId)
-        
-    statement = select(Crochet).where(col(Crochet.id).in_(product_ids))
-    products_db = session.exec(statement).all()
+    quantities: Counter[int] = Counter()
+    for item in data.items:
+        quantities[item.productId] += item.quantity
 
-    products_map = {}
-    for product in products_db:
-        products_map[product.id] = product
+    if any(quantity > MAX_QUANTITY for quantity in quantities.values()):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=f"La cantidad máxima por producto es {MAX_QUANTITY}.",
+        )
 
-    subtotal = 0
+    products = session.exec(
+        select(Crochet).where(col(Crochet.id).in_(quantities.keys()))
+    ).all()
+    products_map = {product.id: product for product in products}
 
-    for item in data:
-        product = products_map.get(item.productId)
+    lines: list[ShoppingCartLine] = []
+    subtotal = 0.0
+    total_taxes = 0.0
+    total_units = 0
 
+    for product_id, quantity in quantities.items():
+        product = products_map.get(product_id)
         if product is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Item {item.productId} not found"
+                detail=f"Item {product_id} not found",
             )
-
         if not product.disponible:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Item {product.id} is not available"
+                detail=f"Item {product_id} is not available",
             )
-       
-        qty = getattr(item, "quantity", 1)
-        subtotal += product.precio * qty
 
-    total = calculate_prices(price=subtotal, impuestos=taxes, shippment=True)
-    return total
+        line_subtotal, line_taxes, line_total = calculateLine(product.precio, quantity, taxes)
+        subtotal = roundMoney(subtotal + line_subtotal)
+        total_taxes = roundMoney(total_taxes + line_taxes)
+        total_units += quantity
 
+        lines.append(
+            ShoppingCartLine(
+                productId=product_id,
+                nombre=product.nombre,
+                precioUnitario=roundMoney(product.precio),
+                quantity=quantity,
+                subtotal=line_subtotal,
+                impuesto=line_taxes,
+                totalLinea=line_total,
+            )
+        )
+
+    envio = SHIPMENT_PRICE if data.shippment else 0.0
+    total = roundMoney(subtotal + total_taxes + envio)
+
+    return ShoppinCartResponse(
+        items=lines,
+        subtotal=subtotal,
+        impuestos=total_taxes,
+        envio=envio,
+        totalPrice=total,
+        totalUnits=total_units,
+    )
     
 
 
