@@ -1,19 +1,28 @@
-from sqlmodel import SQLModel, create_engine, select, Field, Session
+from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
+from sqlalchemy import text
+from sqlmodel import SQLModel
 from typing import Annotated
 from fastapi import Depends
 
-sqlite_file_name = "Crochet.db"
-sqlite_url = f"sqlite:///{sqlite_file_name}"
+sqlite_url = "sqlite+aiosqlite:///worker.db" 
+engine = create_async_engine(sqlite_url)
 
-connect_args = {"check_same_thread": False}
-engine = create_engine(sqlite_url, connect_args=connect_args)
+AsyncSessionLocal = async_sessionmaker(
+    bind=engine, 
+    class_=AsyncSession, 
+    expire_on_commit=False
+)
 
-
-def create_db_and_tables():
-    SQLModel.metadata.create_all(engine)
-
-def get_session():
-    with Session(engine) as session:
+async def get_session():
+    async with AsyncSessionLocal() as session:
         yield session
 
-SessionDep = Annotated[Session, Depends(get_session)]
+SessionDep = Annotated[AsyncSession, Depends(get_session)]
+
+async def create_db_and_tables():
+    async with engine.begin() as conn:
+        await conn.execute(text("PRAGMA journal_mode=WAL;"))
+        
+        await conn.execute(text("PRAGMA synchronous=NORMAL;"))
+        
+        await conn.run_sync(SQLModel.metadata.create_all)
