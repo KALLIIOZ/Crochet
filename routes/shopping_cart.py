@@ -42,7 +42,7 @@ MAX_QUANTITY = 10
 # ----------------Global Variables--------------------
 
 @router.post("/getCart", response_model=ShoppinCartResponse)
-def get_cart(session: SessionDep, data: ShoppinCartQuoteRequest):
+async def get_cart(session: SessionDep, data: ShoppinCartQuoteRequest):
     if not data:
         return ShoppinCartResponse(items=[],subtotal=0.0, impuestos=0.0, envio=0.0, totalPrice=0.0, totalUnits=0.0)
 
@@ -56,9 +56,11 @@ def get_cart(session: SessionDep, data: ShoppinCartQuoteRequest):
             detail=f"La cantidad máxima por producto es {MAX_QUANTITY}.",
         )
 
-    products = session.exec(
-        select(Crochet).where(col(Crochet.id).in_(quantities.keys()))
-    ).all()
+    statement = select(Crochet).where(col(Crochet.id).in_(quantities.keys()))
+    result = await session.execute(statement)
+    products = result.scalars().all()
+    
+    
     products_map = {product.id: product for product in products}
 
     lines: list[ShoppingCartLine] = []

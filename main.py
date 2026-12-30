@@ -2,8 +2,17 @@ from fastapi import FastAPI
 from routes.api import router as api_router
 from fastapi.middleware.cors import CORSMiddleware
 from database import create_db_and_tables
+from config.cache import close_redis, init_redis
+from contextlib import asynccontextmanager
 
-app = FastAPI()
+#-----------------Redis setup------------------
+async def lifespan(app: FastAPI):
+    await init_redis()
+    yield
+    await close_redis()
+#-----------------Redis setup------------------
+
+app = FastAPI(lifespan=lifespan)
 
 origins=[
     "http://localhost:5500",
@@ -20,6 +29,6 @@ app.add_middleware(
 
 app.include_router(api_router)
 
-@app.on_event("startup")
+@app.on_event("startup")  # ty: ignore[deprecated]
 def on_startup():
     create_db_and_tables()
