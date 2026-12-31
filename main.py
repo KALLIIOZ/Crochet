@@ -30,5 +30,5 @@ app.add_middleware(
 app.include_router(api_router)
 
 @app.on_event("startup")  # ty: ignore[deprecated]
-def on_startup():
-    create_db_and_tables()
+async def on_startup():
+    await create_db_and_tables()
